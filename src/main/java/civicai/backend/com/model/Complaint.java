@@ -25,6 +25,7 @@ public class Complaint {
     private String category;
     private String location;
     private String createdBy;
+    private  String imageFile;
     private String status = "PENDING";
     private LocalDateTime createdAt = LocalDateTime.now();
 }

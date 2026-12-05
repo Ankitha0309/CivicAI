@@ -36,12 +36,21 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                         .requestMatchers("/api/auth/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/complaints").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/complaints/mine").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/complaints/stats", "/api/complaints/status/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/complaints/{id}/history").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/complaints/{id}/image").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/complaints/{id}/image").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/complaints/{id}").authenticated()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/complaints/stats", "/api/complaints/status/**",
+                                "/api/complaints/search").hasRole("ADMIN")
                         .anyRequest().hasRole("ADMIN"))
+
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

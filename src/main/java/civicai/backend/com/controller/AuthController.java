@@ -4,6 +4,7 @@ import civicai.backend.com.dto.AuthDtos.*;
 import civicai.backend.com.model.Role;
 import civicai.backend.com.model.User;
 import civicai.backend.com.repository.UserRepository;
+import civicai.backend.com.security.JwtService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -50,5 +51,11 @@ public class AuthController {
 
     private AuthResponse response(User u) {
         return new AuthResponse(jwt.generate(u), u.getName(), u.getEmail(), u.getRole().name());
+    }
+    @GetMapping("/me")
+    public AuthResponse me(org.springframework.security.core.Authentication auth) {
+        User u = users.findByEmail(auth.getName())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return new AuthResponse(null, u.getName(), u.getEmail(), u.getRole().name());
     }
 }
